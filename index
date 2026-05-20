@@ -1,0 +1,729 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Questionário de Observação Clínica para Responsáveis</title>
+  <style>
+    :root {
+      --coral: #E97864;
+      --mint: #9FD8C2;
+      --mint-soft: #EAF7F2;
+      --coral-soft: #FFF0EC;
+      --ink: #2F2F2F;
+      --muted: #6C6C6C;
+      --line: #E8E2DC;
+      --bg: #FFFDF9;
+      --white: #FFFFFF;
+      --warning: #B94A48;
+      --warning-bg: #FFF1F0;
+      --attention: #A66A00;
+      --attention-bg: #FFF6E5;
+      --ok: #3E7C59;
+      --ok-bg: #EDF7F0;
+      --radius: 22px;
+    }
+
+    * { box-sizing: border-box; }
+
+    body {
+      margin: 0;
+      font-family: Inter, system-ui, -apple-system, BlinkMacSystemFont, "Segoe UI", sans-serif;
+      background: linear-gradient(160deg, var(--bg), #F8F3EC);
+      color: var(--ink);
+      line-height: 1.55;
+    }
+
+    .page {
+      max-width: 980px;
+      margin: 0 auto;
+      padding: 32px 18px 64px;
+    }
+
+    header {
+      background: var(--white);
+      border: 1px solid var(--line);
+      border-radius: 30px;
+      padding: 32px;
+      box-shadow: 0 18px 48px rgba(82, 64, 52, 0.08);
+      position: relative;
+      overflow: hidden;
+    }
+
+    header::after {
+      content: "";
+      position: absolute;
+      width: 260px;
+      height: 260px;
+      border-radius: 45% 55% 60% 40%;
+      background: var(--mint-soft);
+      right: -80px;
+      top: -90px;
+      z-index: 0;
+    }
+
+    header > * { position: relative; z-index: 1; }
+
+    .brand {
+      display: inline-flex;
+      align-items: center;
+      gap: 10px;
+      color: var(--coral);
+      font-weight: 750;
+      letter-spacing: 0.02em;
+      margin-bottom: 14px;
+    }
+
+    .brand-dot {
+      width: 14px;
+      height: 14px;
+      background: var(--mint);
+      border-radius: 50%;
+      display: inline-block;
+    }
+
+    h1 {
+      margin: 0 0 12px;
+      font-size: clamp(1.8rem, 4vw, 3rem);
+      line-height: 1.06;
+      letter-spacing: -0.04em;
+    }
+
+    .subtitle {
+      max-width: 760px;
+      color: var(--muted);
+      font-size: 1.05rem;
+      margin: 0;
+    }
+
+    .notice {
+      margin-top: 20px;
+      background: var(--coral-soft);
+      border-left: 5px solid var(--coral);
+      padding: 16px 18px;
+      border-radius: 16px;
+      color: #5A3A34;
+      font-size: 0.96rem;
+    }
+
+    .progress-wrap {
+      margin: 24px 0;
+      background: var(--white);
+      border: 1px solid var(--line);
+      border-radius: 999px;
+      padding: 8px;
+      box-shadow: 0 8px 24px rgba(82, 64, 52, 0.06);
+    }
+
+    .progress-bar {
+      width: 0%;
+      height: 12px;
+      background: linear-gradient(90deg, var(--coral), var(--mint));
+      border-radius: 999px;
+      transition: width 0.3s ease;
+    }
+
+    .card {
+      background: var(--white);
+      border: 1px solid var(--line);
+      border-radius: var(--radius);
+      padding: 26px;
+      margin: 18px 0;
+      box-shadow: 0 14px 36px rgba(82, 64, 52, 0.07);
+    }
+
+    .section-title {
+      display: flex;
+      align-items: flex-start;
+      gap: 12px;
+      margin-bottom: 18px;
+    }
+
+    .section-number {
+      min-width: 36px;
+      height: 36px;
+      border-radius: 12px;
+      background: var(--mint-soft);
+      color: #27614E;
+      display: grid;
+      place-items: center;
+      font-weight: 800;
+    }
+
+    h2 {
+      margin: 0;
+      font-size: 1.35rem;
+      line-height: 1.2;
+      letter-spacing: -0.02em;
+    }
+
+    .help {
+      color: var(--muted);
+      font-size: 0.94rem;
+      margin-top: 6px;
+    }
+
+    .question {
+      padding: 18px 0;
+      border-top: 1px solid var(--line);
+    }
+
+    .question:first-of-type { border-top: 0; }
+
+    label.q-label {
+      display: block;
+      font-weight: 680;
+      margin-bottom: 10px;
+    }
+
+    .options {
+      display: grid;
+      grid-template-columns: repeat(4, minmax(0, 1fr));
+      gap: 8px;
+    }
+
+    .option {
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      min-height: 42px;
+      padding: 8px 10px;
+      border: 1px solid var(--line);
+      border-radius: 14px;
+      background: #FFF;
+      cursor: pointer;
+      text-align: center;
+      font-size: 0.92rem;
+      transition: 0.18s ease;
+    }
+
+    .option:hover { border-color: var(--coral); background: var(--coral-soft); }
+
+    .option input { display: none; }
+
+    .option:has(input:checked) {
+      border-color: var(--coral);
+      background: var(--coral-soft);
+      box-shadow: inset 0 0 0 1px var(--coral);
+      font-weight: 750;
+    }
+
+    textarea, input[type="text"], input[type="date"] {
+      width: 100%;
+      min-height: 92px;
+      border: 1px solid var(--line);
+      border-radius: 16px;
+      padding: 14px;
+      font: inherit;
+      background: #FFF;
+      color: var(--ink);
+      resize: vertical;
+    }
+
+    input[type="text"], input[type="date"] { min-height: 46px; }
+
+    .grid-2 {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 12px;
+    }
+
+    .actions {
+      display: flex;
+      gap: 12px;
+      flex-wrap: wrap;
+      margin-top: 22px;
+    }
+
+    button {
+      border: 0;
+      border-radius: 999px;
+      padding: 13px 18px;
+      font: inherit;
+      font-weight: 800;
+      cursor: pointer;
+      transition: 0.18s ease;
+    }
+
+    .primary {
+      background: var(--coral);
+      color: white;
+      box-shadow: 0 10px 24px rgba(233, 120, 100, 0.25);
+    }
+
+    .secondary {
+      background: var(--mint-soft);
+      color: #27614E;
+    }
+
+    button:hover { transform: translateY(-1px); }
+
+    .result {
+      display: none;
+      margin-top: 28px;
+    }
+
+    .result.visible { display: block; }
+
+    .summary-grid {
+      display: grid;
+      grid-template-columns: repeat(2, minmax(0, 1fr));
+      gap: 14px;
+      margin-top: 16px;
+    }
+
+    .score-box {
+      border-radius: 20px;
+      padding: 18px;
+      border: 1px solid var(--line);
+      background: #FFF;
+    }
+
+    .score-box h3 {
+      margin: 0 0 8px;
+      font-size: 1rem;
+    }
+
+    .badge {
+      display: inline-block;
+      padding: 5px 10px;
+      border-radius: 999px;
+      font-weight: 800;
+      font-size: 0.78rem;
+      margin-bottom: 8px;
+    }
+
+    .badge.baixo { background: var(--ok-bg); color: var(--ok); }
+    .badge.moderado { background: var(--attention-bg); color: var(--attention); }
+    .badge.alto { background: var(--warning-bg); color: var(--warning); }
+
+    .clinical-note {
+      margin-top: 18px;
+      padding: 18px;
+      background: var(--mint-soft);
+      border-left: 5px solid var(--mint);
+      border-radius: 16px;
+    }
+
+    .risk-note {
+      margin-top: 18px;
+      padding: 18px;
+      background: var(--warning-bg);
+      border-left: 5px solid var(--warning);
+      border-radius: 16px;
+      color: #5A2525;
+      font-weight: 650;
+    }
+
+    .small {
+      font-size: 0.88rem;
+      color: var(--muted);
+    }
+
+    .print-only { display: none; }
+
+    @media (max-width: 760px) {
+      .page { padding: 18px 12px 42px; }
+      header, .card { padding: 22px; }
+      .options { grid-template-columns: 1fr 1fr; }
+      .summary-grid, .grid-2 { grid-template-columns: 1fr; }
+    }
+
+    @media print {
+      body { background: #FFF; }
+      .page { max-width: none; padding: 0; }
+      header, .card { box-shadow: none; break-inside: avoid; }
+      .actions, .progress-wrap { display: none; }
+      .result { display: block !important; }
+      .print-only { display: block; }
+    }
+  </style>
+</head>
+<body>
+  <main class="page">
+    <header>
+      <div class="brand"><span class="brand-dot"></span>Psicoterapia e Afins</div>
+      <h1>Questionário de Observação Clínica para Responsáveis</h1>
+      <p class="subtitle">Ferramenta de apoio para compreender padrões de humor, ansiedade, vínculos, sono, risco e altas habilidades em adolescentes. As respostas não geram diagnóstico; elas ajudam a organizar informações para a psicoterapia.</p>
+      <div class="notice"><strong>Orientação importante:</strong> responda pensando nos últimos 3 meses, exceto quando a pergunta mencionar “desde a infância” ou “alguma vez na vida”. Ao final, clique em <strong>“Gerar resumo clínico”</strong> e depois em <strong>“Salvar ou imprimir em PDF”</strong>. O PDF salvo deve incluir tanto as respostas quanto o resumo gerado, e precisa ser enviado à psicóloga antes da próxima sessão. Caso exista risco imediato de autoagressão ou suicídio, procure atendimento de urgência.</div>
+    </header>
+
+    <div class="progress-wrap" aria-label="Progresso do preenchimento">
+      <div class="progress-bar" id="progressBar"></div>
+    </div>
+
+    <form id="clinicalForm">
+      <section class="card">
+        <div class="section-title">
+          <div class="section-number">1</div>
+          <div>
+            <h2>Identificação e contexto</h2>
+            <div class="help">Use apenas iniciais se preferir preservar a identidade.</div>
+          </div>
+        </div>
+        <div class="grid-2">
+          <div>
+            <label class="q-label" for="nome">Nome ou iniciais da adolescente</label>
+            <input id="nome" name="nome" type="text" placeholder="Ex.: M.E." />
+          </div>
+          <div>
+            <label class="q-label" for="data">Data do preenchimento</label>
+            <input id="data" name="data" type="date" />
+          </div>
+        </div>
+        <div class="question">
+          <label class="q-label" for="contexto">Descreva brevemente sua principal preocupação no momento.</label>
+          <textarea id="contexto" name="contexto" placeholder="Ex.: crises com namorado, conflitos em casa, mudanças de humor, ansiedade, isolamento, sono..."></textarea>
+        </div>
+      </section>
+
+      <section class="card" data-section="humor">
+        <div class="section-title">
+          <div class="section-number">2</div>
+          <div>
+            <h2>Humor, energia e sono</h2>
+            <div class="help">Ajuda a diferenciar crise emocional reativa de possível episódio de humor.</div>
+          </div>
+        </div>
+        <div class="question" data-domain="tab" data-weight="3">
+          <label class="q-label">Já houve períodos de vários dias em que ela dormiu muito menos que o habitual e, mesmo assim, parecia cheia de energia?</label>
+          <div class="options"> <label class="option"><input type="radio" name="q1" value="0">Nunca</label><label class="option"><input type="radio" name="q1" value="1">Raramente</label><label class="option"><input type="radio" name="q1" value="2">Às vezes</label><label class="option"><input type="radio" name="q1" value="3">Frequentemente</label></div>
+        </div>
+        <div class="question" data-domain="tab" data-weight="2">
+          <label class="q-label">Em alguns períodos, ela ficou muito mais falante, acelerada, expansiva ou “elétrica” do que o normal?</label>
+          <div class="options"> <label class="option"><input type="radio" name="q2" value="0">Nunca</label><label class="option"><input type="radio" name="q2" value="1">Raramente</label><label class="option"><input type="radio" name="q2" value="2">Às vezes</label><label class="option"><input type="radio" name="q2" value="3">Frequentemente</label></div>
+        </div>
+        <div class="question" data-domain="tab" data-weight="2">
+          <label class="q-label">Ela já apresentou fases de autoconfiança exagerada, sensação de invulnerabilidade ou decisões muito fora do padrão?</label>
+          <div class="options"> <label class="option"><input type="radio" name="q3" value="0">Nunca</label><label class="option"><input type="radio" name="q3" value="1">Raramente</label><label class="option"><input type="radio" name="q3" value="2">Às vezes</label><label class="option"><input type="radio" name="q3" value="3">Frequentemente</label></div>
+        </div>
+        <div class="question" data-domain="tab" data-weight="2">
+          <label class="q-label">Essas mudanças parecem acontecer mesmo quando não há briga, rejeição ou conflito específico?</label>
+          <div class="options"> <label class="option"><input type="radio" name="q4" value="0">Nunca</label><label class="option"><input type="radio" name="q4" value="1">Raramente</label><label class="option"><input type="radio" name="q4" value="2">Às vezes</label><label class="option"><input type="radio" name="q4" value="3">Frequentemente</label></div>
+        </div>
+        <div class="question">
+          <label class="q-label" for="episodios">Se houve fases assim, descreva duração, sono, energia, comportamento e consequências.</label>
+          <textarea id="episodios" name="episodios"></textarea>
+        </div>
+      </section>
+
+      <section class="card" data-section="vinculos">
+        <div class="section-title">
+          <div class="section-number">3</div>
+          <div>
+            <h2>Vínculos, abandono e conflitos interpessoais</h2>
+            <div class="help">Ajuda a entender se as crises se organizam em torno de rejeição, abandono, vergonha ou insegurança relacional.</div>
+          </div>
+        </div>
+        <div class="question" data-domain="vinculo" data-weight="3">
+          <label class="q-label">Ela reage de forma muito intensa quando sente que alguém importante está distante, frio, irritado ou demorando a responder?</label>
+          <div class="options"> <label class="option"><input type="radio" name="q5" value="0">Nunca</label><label class="option"><input type="radio" name="q5" value="1">Raramente</label><label class="option"><input type="radio" name="q5" value="2">Às vezes</label><label class="option"><input type="radio" name="q5" value="3">Frequentemente</label></div>
+        </div>
+        <div class="question" data-domain="vinculo" data-weight="2">
+          <label class="q-label">Os conflitos com família ou namorado costumam ativar medo de ser abandonada, trocada, rejeitada ou não ser importante?</label>
+          <div class="options"> <label class="option"><input type="radio" name="q6" value="0">Nunca</label><label class="option"><input type="radio" name="q6" value="1">Raramente</label><label class="option"><input type="radio" name="q6" value="2">Às vezes</label><label class="option"><input type="radio" name="q6" value="3">Frequentemente</label></div>
+        </div>
+        <div class="question" data-domain="vinculo" data-weight="2">
+          <label class="q-label">Ela alterna entre idealizar alguém e depois sentir raiva, decepção ou desconfiança muito intensas dessa pessoa?</label>
+          <div class="options"> <label class="option"><input type="radio" name="q7" value="0">Nunca</label><label class="option"><input type="radio" name="q7" value="1">Raramente</label><label class="option"><input type="radio" name="q7" value="2">Às vezes</label><label class="option"><input type="radio" name="q7" value="3">Frequentemente</label></div>
+        </div>
+        <div class="question" data-domain="vinculo" data-weight="2">
+          <label class="q-label">Durante crises relacionais, ela envia muitas mensagens, cobra respostas, ameaça terminar, se isola ou faz algo impulsivo para aliviar a dor?</label>
+          <div class="options"> <label class="option"><input type="radio" name="q8" value="0">Nunca</label><label class="option"><input type="radio" name="q8" value="1">Raramente</label><label class="option"><input type="radio" name="q8" value="2">Às vezes</label><label class="option"><input type="radio" name="q8" value="3">Frequentemente</label></div>
+        </div>
+        <div class="question">
+          <label class="q-label" for="gatilhos">Quais são os gatilhos mais comuns das crises?</label>
+          <textarea id="gatilhos" name="gatilhos" placeholder="Ex.: demora para responder, críticas, tom de voz, ciúme, conflitos familiares, sensação de injustiça..."></textarea>
+        </div>
+      </section>
+
+      <section class="card" data-section="ansiedade">
+        <div class="section-title">
+          <div class="section-number">4</div>
+          <div>
+            <h2>Ansiedade, preocupação e perfeccionismo</h2>
+            <div class="help">Ajuda a rastrear TAG, intolerância à incerteza e padrões de controle.</div>
+          </div>
+        </div>
+        <div class="question" data-domain="tag" data-weight="2">
+          <label class="q-label">Ela se preocupa de forma frequente com muitas áreas da vida, como futuro, escola, família, saúde, relação, segurança ou desempenho?</label>
+          <div class="options"> <label class="option"><input type="radio" name="q9" value="0">Nunca</label><label class="option"><input type="radio" name="q9" value="1">Raramente</label><label class="option"><input type="radio" name="q9" value="2">Às vezes</label><label class="option"><input type="radio" name="q9" value="3">Frequentemente</label></div>
+        </div>
+        <div class="question" data-domain="tag" data-weight="2">
+          <label class="q-label">Ela tem dificuldade de “desligar” a mente, mesmo quando tenta parar de pensar?</label>
+          <div class="options"> <label class="option"><input type="radio" name="q10" value="0">Nunca</label><label class="option"><input type="radio" name="q10" value="1">Raramente</label><label class="option"><input type="radio" name="q10" value="2">Às vezes</label><label class="option"><input type="radio" name="q10" value="3">Frequentemente</label></div>
+        </div>
+        <div class="question" data-domain="tag" data-weight="1">
+          <label class="q-label">Ela busca muita confirmação ou segurança antes de tomar decisões ou depois de conflitos?</label>
+          <div class="options"> <label class="option"><input type="radio" name="q11" value="0">Nunca</label><label class="option"><input type="radio" name="q11" value="1">Raramente</label><label class="option"><input type="radio" name="q11" value="2">Às vezes</label><label class="option"><input type="radio" name="q11" value="3">Frequentemente</label></div>
+        </div>
+        <div class="question" data-domain="tag" data-weight="1">
+          <label class="q-label">A ansiedade aparece no corpo: tensão, dor de barriga, dor de cabeça, cansaço, náusea, aperto no peito ou insônia?</label>
+          <div class="options"> <label class="option"><input type="radio" name="q12" value="0">Nunca</label><label class="option"><input type="radio" name="q12" value="1">Raramente</label><label class="option"><input type="radio" name="q12" value="2">Às vezes</label><label class="option"><input type="radio" name="q12" value="3">Frequentemente</label></div>
+        </div>
+      </section>
+
+      <section class="card" data-section="ahsd">
+        <div class="section-title">
+          <div class="section-number">5</div>
+          <div>
+            <h2>Altas habilidades, intensidade e assincronia</h2>
+            <div class="help">Ajuda a diferenciar intensidade cognitiva/emocional de sintomas episódicos ou puramente relacionais.</div>
+          </div>
+        </div>
+        <div class="question" data-domain="ahsd" data-weight="1">
+          <label class="q-label">Desde a infância, ela aprende rápido, faz conexões complexas ou demonstra interesses muito intensos?</label>
+          <div class="options"> <label class="option"><input type="radio" name="q13" value="0">Nunca</label><label class="option"><input type="radio" name="q13" value="1">Raramente</label><label class="option"><input type="radio" name="q13" value="2">Às vezes</label><label class="option"><input type="radio" name="q13" value="3">Frequentemente</label></div>
+        </div>
+        <div class="question" data-domain="ahsd" data-weight="1">
+          <label class="q-label">Ela se sente diferente dos pares, entediada com facilidade ou frustrada com superficialidade/incoerência?</label>
+          <div class="options"> <label class="option"><input type="radio" name="q14" value="0">Nunca</label><label class="option"><input type="radio" name="q14" value="1">Raramente</label><label class="option"><input type="radio" name="q14" value="2">Às vezes</label><label class="option"><input type="radio" name="q14" value="3">Frequentemente</label></div>
+        </div>
+        <div class="question" data-domain="ahsd" data-weight="1">
+          <label class="q-label">Ela demonstra sensibilidade intensa a injustiça, rejeição, críticas ou erros?</label>
+          <div class="options"> <label class="option"><input type="radio" name="q15" value="0">Nunca</label><label class="option"><input type="radio" name="q15" value="1">Raramente</label><label class="option"><input type="radio" name="q15" value="2">Às vezes</label><label class="option"><input type="radio" name="q15" value="3">Frequentemente</label></div>
+        </div>
+        <div class="question" data-domain="ahsd" data-weight="1">
+          <label class="q-label">Ela parece intelectualmente madura, mas emocionalmente sobrecarregada em situações de vínculo, cobrança ou frustração?</label>
+          <div class="options"> <label class="option"><input type="radio" name="q16" value="0">Nunca</label><label class="option"><input type="radio" name="q16" value="1">Raramente</label><label class="option"><input type="radio" name="q16" value="2">Às vezes</label><label class="option"><input type="radio" name="q16" value="3">Frequentemente</label></div>
+        </div>
+        <div class="question">
+          <label class="q-label" for="potenciais">Quais são as forças, interesses, talentos ou temas de hiperfoco dela?</label>
+          <textarea id="potenciais" name="potenciais"></textarea>
+        </div>
+      </section>
+
+      <section class="card" data-section="risco">
+        <div class="section-title">
+          <div class="section-number">6</div>
+          <div>
+            <h2>Segurança e sinais de risco</h2>
+            <div class="help">Esta seção não substitui avaliação de risco. Serve para indicar necessidade de atenção imediata.</div>
+          </div>
+        </div>
+        <div class="question" data-domain="risco" data-weight="4">
+          <label class="q-label">Ela já falou em morrer, desaparecer, se matar ou que os outros ficariam melhor sem ela?</label>
+          <div class="options"> <label class="option"><input type="radio" name="q17" value="0">Nunca</label><label class="option"><input type="radio" name="q17" value="1">Raramente</label><label class="option"><input type="radio" name="q17" value="2">Às vezes</label><label class="option"><input type="radio" name="q17" value="3">Frequentemente</label></div>
+        </div>
+        <div class="question" data-domain="risco" data-weight="4">
+          <label class="q-label">Já houve automutilação, ameaça de autoagressão ou comportamentos perigosos durante crises?</label>
+          <div class="options"> <label class="option"><input type="radio" name="q18" value="0">Nunca</label><label class="option"><input type="radio" name="q18" value="1">Raramente</label><label class="option"><input type="radio" name="q18" value="2">Às vezes</label><label class="option"><input type="radio" name="q18" value="3">Frequentemente</label></div>
+        </div>
+        <div class="question" data-domain="risco" data-weight="3">
+          <label class="q-label">Houve uso problemático de álcool/drogas, fugas, exposição sexual de risco ou comportamento impulsivo com perigo real?</label>
+          <div class="options"> <label class="option"><input type="radio" name="q19" value="0">Nunca</label><label class="option"><input type="radio" name="q19" value="1">Raramente</label><label class="option"><input type="radio" name="q19" value="2">Às vezes</label><label class="option"><input type="radio" name="q19" value="3">Frequentemente</label></div>
+        </div>
+        <div class="question" data-domain="risco" data-weight="3">
+          <label class="q-label">Houve queda importante de funcionamento: abandono escolar, isolamento extremo, perda de autocuidado ou crises muito frequentes?</label>
+          <div class="options"> <label class="option"><input type="radio" name="q20" value="0">Nunca</label><label class="option"><input type="radio" name="q20" value="1">Raramente</label><label class="option"><input type="radio" name="q20" value="2">Às vezes</label><label class="option"><input type="radio" name="q20" value="3">Frequentemente</label></div>
+        </div>
+        <div class="question">
+          <label class="q-label" for="riscoTexto">Descreva qualquer situação de risco que você considere importante.</label>
+          <textarea id="riscoTexto" name="riscoTexto"></textarea>
+        </div>
+      </section>
+
+      <section class="card">
+        <div class="section-title">
+          <div class="section-number">7</div>
+          <div>
+            <h2>Observações finais</h2>
+            <div class="help">Espaço para informações que não apareceram nas perguntas. Depois de responder, gere o resumo clínico e salve o documento completo em PDF para enviar à psicóloga.</div>
+          </div>
+        </div>
+        <div class="question">
+          <label class="q-label" for="familia">O que costuma ajudar quando ela está em crise? O que costuma piorar?</label>
+          <textarea id="familia" name="familia"></textarea>
+        </div>
+        <div class="question">
+          <label class="q-label" for="objetivo">O que você espera que a terapia ajude a desenvolver neste momento?</label>
+          <textarea id="objetivo" name="objetivo"></textarea>
+        </div>
+        <div class="actions">
+          <button type="button" class="primary" onclick="generateSummary()">1. Gerar resumo clínico</button>
+          <button type="button" class="secondary" onclick="printWithReminder()">2. Salvar ou imprimir em PDF completo</button>
+          <button type="reset" class="secondary">Limpar respostas</button>
+        </div>
+      </section>
+    </form>
+
+    <section id="result" class="card result" aria-live="polite">
+      <div class="section-title">
+        <div class="section-number">✓</div>
+        <div>
+          <h2>Resumo para discussão clínica</h2>
+          <div class="help">Este resumo organiza hipóteses de atenção. Não é diagnóstico. Antes de salvar, confira se este resumo apareceu na tela; ele deve fazer parte do PDF enviado à psicóloga.</div>
+        </div>
+      </div>
+      <div id="riskAlert"></div>
+      <div class="summary-grid" id="summaryGrid"></div>
+      <div class="clinical-note" id="clinicalGuidance"></div>
+      <div class="clinical-note" id="textSummary"></div>
+      <p class="small print-only"><strong>Instrução para envio:</strong> este PDF deve ser salvo e enviado à psicóloga, incluindo respostas e resumo clínico. Documento gerado para apoio em acompanhamento psicológico. Não substitui avaliação clínica, avaliação psiquiátrica ou atendimento de urgência.</p>
+    </section>
+  </main>
+
+  <script>
+    const form = document.getElementById('clinicalForm');
+    const progressBar = document.getElementById('progressBar');
+
+    function updateProgress() {
+      const radioGroups = [...new Set([...form.querySelectorAll('input[type="radio"]')].map(i => i.name))];
+      const answeredRadios = radioGroups.filter(name => form.querySelector(`input[name="${name}"]:checked`)).length;
+      const textFields = [...form.querySelectorAll('textarea, input[type="text"], input[type="date"]')];
+      const filledTexts = textFields.filter(t => t.value.trim().length > 0).length;
+      const total = radioGroups.length + textFields.length;
+      const done = answeredRadios + filledTexts;
+      progressBar.style.width = `${Math.round((done / total) * 100)}%`;
+    }
+
+    form.addEventListener('input', updateProgress);
+    form.addEventListener('reset', () => {
+      setTimeout(() => {
+        updateProgress();
+        document.getElementById('result').classList.remove('visible');
+      }, 0);
+    });
+
+    function classify(score, max) {
+      const pct = max === 0 ? 0 : score / max;
+      if (pct >= 0.55) return { level: 'alto', label: 'Atenção alta' };
+      if (pct >= 0.28) return { level: 'moderado', label: 'Atenção moderada' };
+      return { level: 'baixo', label: 'Baixa indicação nas respostas' };
+    }
+
+    function domainLabel(domain) {
+      return {
+        tab: 'Episódios de humor/energia — rastrear TAB',
+        vinculo: 'Abandono, vínculo e desregulação relacional',
+        tag: 'Ansiedade generalizada, ruminação e perfeccionismo',
+        ahsd: 'Altas habilidades, intensidade e assincronia',
+        risco: 'Segurança e sinais de risco'
+      }[domain];
+    }
+
+    function domainInterpretation(domain, level) {
+      const text = {
+        tab: {
+          baixo: 'As respostas não sugerem fortemente episódios de humor/energia, mas vale manter monitoramento por história familiar.',
+          moderado: 'Há alguns sinais que justificam mapa longitudinal de sono, energia, humor e impulsividade antes de concluir hipótese.',
+          alto: 'As respostas indicam necessidade de investigar episódios de mania/hipomania, especialmente se houver redução de sono sem cansaço, energia aumentada e mudança clara do funcionamento basal.'
+        },
+        vinculo: {
+          baixo: 'As respostas não apontam fortemente para crises centradas em abandono ou rejeição, embora conflitos ainda possam existir.',
+          moderado: 'Há sinais relacionais relevantes. Pode ser útil analisar gatilhos, pensamentos de abandono e comportamentos de protesto no vínculo.',
+          alto: 'As respostas sugerem forte ativação de ameaça relacional. Priorizar formulação de abandono, apego, vergonha, regulação emocional e comunicação em relações próximas.'
+        },
+        tag: {
+          baixo: 'As respostas não indicam preocupação difusa importante, mas ansiedade situacional pode estar presente.',
+          moderado: 'Há sinais de preocupação, ruminação ou sintomas físicos. Avaliar intolerância à incerteza, perfeccionismo e busca de reasseguramento.',
+          alto: 'As respostas sugerem preocupação frequente e difícil de controlar. Considerar avaliação de TAG, perfeccionismo ansioso e prejuízos funcionais.'
+        },
+        ahsd: {
+          baixo: 'As respostas não destacam fortemente sinais de altas habilidades/intensidade, mas isso pode exigir avaliação específica.',
+          moderado: 'Há indícios de intensidade cognitiva/emocional. Considerar assincronia, tédio, sensibilidade e dupla excepcionalidade.',
+          alto: 'As respostas sugerem que altas habilidades/intensidade podem ser eixo importante da formulação. Diferenciar traço estável de episódio de humor e adaptar linguagem/intervenções.'
+        },
+        risco: {
+          baixo: 'Não apareceram sinais fortes de risco nas respostas, mas risco deve ser reavaliado periodicamente.',
+          moderado: 'Há sinais que pedem avaliação de risco mais detalhada e plano de segurança proporcional.',
+          alto: 'As respostas indicam necessidade de avaliação de risco imediata/estruturada e possível encaminhamento para psiquiatria ou serviço de urgência, conforme gravidade.'
+        }
+      };
+      return text[domain][level];
+    }
+
+    function printWithReminder() {
+      if (!document.getElementById('result').classList.contains('visible')) {
+        alert('Antes de salvar, clique em “1. Gerar resumo clínico”. O PDF precisa incluir o resumo clínico junto com as respostas.');
+        return;
+      }
+      alert('Confira se o resumo clínico apareceu na tela. Em seguida, escolha “Salvar como PDF” e envie o arquivo completo à psicóloga.');
+      window.print();
+    }
+
+    function generateSummary() {
+      const scores = { tab: 0, vinculo: 0, tag: 0, ahsd: 0, risco: 0 };
+      const maxScores = { tab: 0, vinculo: 0, tag: 0, ahsd: 0, risco: 0 };
+
+      document.querySelectorAll('.question[data-domain]').forEach(q => {
+        const domain = q.dataset.domain;
+        const weight = Number(q.dataset.weight || 1);
+        const input = q.querySelector('input[type="radio"]:checked');
+        maxScores[domain] += 3 * weight;
+        if (input) scores[domain] += Number(input.value) * weight;
+      });
+
+      const summaryGrid = document.getElementById('summaryGrid');
+      summaryGrid.innerHTML = '';
+
+      Object.keys(scores).forEach(domain => {
+        const c = classify(scores[domain], maxScores[domain]);
+        const box = document.createElement('div');
+        box.className = 'score-box';
+        box.innerHTML = `
+          <span class="badge ${c.level}">${c.label}</span>
+          <h3>${domainLabel(domain)}</h3>
+          <p><strong>Pontuação:</strong> ${scores[domain]} de ${maxScores[domain]}</p>
+          <p>${domainInterpretation(domain, c.level)}</p>
+        `;
+        summaryGrid.appendChild(box);
+      });
+
+      const riskClass = classify(scores.risco, maxScores.risco);
+      const tabClass = classify(scores.tab, maxScores.tab);
+      const vinculoClass = classify(scores.vinculo, maxScores.vinculo);
+      const tagClass = classify(scores.tag, maxScores.tag);
+      const ahsdClass = classify(scores.ahsd, maxScores.ahsd);
+
+      const riskAlert = document.getElementById('riskAlert');
+      if (riskClass.level === 'alto') {
+        riskAlert.innerHTML = '<div class="risk-note">Atenção: respostas de risco elevadas. Recomenda-se avaliação de risco estruturada, plano de segurança e consideração de encaminhamento psiquiátrico ou urgência, conforme gravidade e acesso a meios.</div>';
+      } else if (riskClass.level === 'moderado') {
+        riskAlert.innerHTML = '<div class="risk-note">Há sinais de risco moderado. Recomenda-se investigar ideação, plano, intenção, meios disponíveis, fatores protetivos e supervisão familiar.</div>';
+      } else {
+        riskAlert.innerHTML = '';
+      }
+
+      let guidance = [];
+      if (tabClass.level === 'alto') guidance.push('Prioridade clínica: rastrear episódios de humor com diário de sono, energia, humor, impulsividade e funcionamento. Pela história familiar de bipolaridade, considerar avaliação psiquiátrica se houver redução de sono sem cansaço, grandiosidade, euforia/irritabilidade sustentada ou comportamentos de risco.');
+      if (vinculoClass.level === 'alto') guidance.push('Prioridade clínica: formular abandono, apego, vergonha e ameaça relacional. Usar análise em cadeia das crises com família/namorado e treinar estratégias de pausa, pedido claro, validação e reparação.');
+      if (tagClass.level === 'alto') guidance.push('Prioridade clínica: avaliar preocupação difusa, intolerância à incerteza, perfeccionismo, busca de reasseguramento e sintomas físicos. Intervenções iniciais podem incluir psicoeducação sobre preocupação, resolução de problemas e exposição à incerteza.');
+      if (ahsdClass.level === 'alto') guidance.push('Adaptação clínica: considerar altas habilidades como moderador do caso. Usar linguagem colaborativa, psicoeducação sofisticada, autonomia, profundidade e atenção à assincronia entre maturidade cognitiva e recursos emocionais.');
+      if (guidance.length === 0) guidance.push('Sugestão: integrar as respostas com entrevista clínica, relato da adolescente, histórico escolar, contexto familiar e diário longitudinal antes de definir hipótese principal.');
+
+      document.getElementById('clinicalGuidance').innerHTML = `<strong>Direções clínicas sugeridas:</strong><br>${guidance.map(g => `• ${g}`).join('<br>')}`;
+
+      const nome = document.getElementById('nome').value || 'Adolescente';
+      const contexto = document.getElementById('contexto').value || 'Não informado';
+      const episodios = document.getElementById('episodios').value || 'Não informado';
+      const gatilhos = document.getElementById('gatilhos').value || 'Não informado';
+      const potenciais = document.getElementById('potenciais').value || 'Não informado';
+      const riscoTexto = document.getElementById('riscoTexto').value || 'Não informado';
+      const familia = document.getElementById('familia').value || 'Não informado';
+      const objetivo = document.getElementById('objetivo').value || 'Não informado';
+
+      document.getElementById('textSummary').innerHTML = `
+        <strong>Resumo narrativo:</strong><br>
+        <strong>${nome}</strong><br>
+        <strong>Preocupação principal:</strong> ${escapeHTML(contexto)}<br><br>
+        <strong>Possíveis episódios de humor/energia:</strong> ${escapeHTML(episodios)}<br><br>
+        <strong>Gatilhos relacionais observados:</strong> ${escapeHTML(gatilhos)}<br><br>
+        <strong>Forças, interesses e altas habilidades:</strong> ${escapeHTML(potenciais)}<br><br>
+        <strong>Situações de risco:</strong> ${escapeHTML(riscoTexto)}<br><br>
+        <strong>O que ajuda/piora nas crises:</strong> ${escapeHTML(familia)}<br><br>
+        <strong>Expectativa da família para a terapia:</strong> ${escapeHTML(objetivo)}
+      `;
+
+      document.getElementById('result').classList.add('visible');
+      document.getElementById('result').scrollIntoView({ behavior: 'smooth', block: 'start' });
+    }
+
+    function escapeHTML(str) {
+      return str.replace(/[&<>'"]/g, tag => ({
+        '&': '&amp;', '<': '&lt;', '>': '&gt;', "'": '&#39;', '"': '&quot;'
+      }[tag]));
+    }
+  </script>
+</body>
+</html>
